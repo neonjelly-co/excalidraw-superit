@@ -94,6 +94,75 @@ yarn add react react-dom @excalidraw/excalidraw
 
 Check out our [documentation](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation) for more details!
 
+## Docker
+
+The image is built once. Backend URLs are injected when the container starts, so the same image can be deployed to different servers without rebuilding.
+
+Required runtime variables:
+
+- `APP_BACKEND_V2_GET_URL`
+- `APP_BACKEND_V2_POST_URL`
+- `APP_WS_SERVER_URL`
+- `APP_AI_BACKEND`
+
+### Build and push to GitHub Container Registry
+
+From the repository root. Replace `OWNER` with your GitHub user or organization.
+
+1. Log in. The token needs the `read:packages` and `write:packages` scopes.
+
+```bash
+gh auth refresh --hostname github.com --scopes read:packages,write:packages
+gh auth token | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+```
+
+If the CLI token still cannot push, create a classic personal access token with `read:packages` and `write:packages`, then log in with that token instead. For an organization that uses SAML SSO, authorize the token for that organization.
+
+2. Create a Buildx builder once. This is required to build a Linux image on macOS.
+
+```bash
+docker buildx create --name multiarch --use
+docker buildx inspect --bootstrap
+```
+
+3. Build `linux/amd64` and push it.
+
+```bash
+IMAGE=ghcr.io/OWNER/excalidraw-superit
+TAG=latest
+
+docker buildx build \
+  --platform linux/amd64 \
+  -t "$IMAGE:$TAG" \
+  --push \
+  .
+```
+
+To publish both amd64 and arm64:
+
+```bash
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t "$IMAGE:$TAG" \
+  --push \
+  .
+```
+
+4. Run a container with the server-specific URLs.
+
+```bash
+docker run --rm -p 8080:80 \
+  -e APP_BACKEND_V2_GET_URL=https://your-api.example/api/v2/ \
+  -e APP_BACKEND_V2_POST_URL=https://your-api.example/api/v2/post/ \
+  -e APP_WS_SERVER_URL=https://your-ws.example \
+  -e APP_AI_BACKEND=https://your-ai.example \
+  ghcr.io/OWNER/excalidraw-superit:latest
+```
+
+The container exits at startup if any of those four variables is missing. New GHCR packages are private until you change the package visibility and link it to the repository.
+
+Collaboration links look like `https://<host>/share/#room=<roomId>,<roomKey>`. The image nginx serves the app for `/share` and `/share/`; the room id and key stay in the fragment. A proxy in front of the container has to forward `/share/` as well as `/`. Rebuild the image after pulling this change, otherwise `/share/` still 404s.
+
 ## Contributing
 
 - Missing something or found a bug? [Report here](https://github.com/excalidraw/excalidraw/issues).

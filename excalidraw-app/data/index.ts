@@ -160,7 +160,10 @@ export const getCollaborationLink = (data: {
   roomId: string;
   roomKey: string;
 }) => {
-  return `${window.location.origin}${window.location.pathname}#room=${data.roomId},${data.roomKey}`;
+  // Path is /share/ so a reverse proxy can target collaboration links.
+  // docker/nginx.conf rewrites that path to the app shell. The room id and
+  // key stay in the fragment, so the server never receives them.
+  return `${window.location.origin}/share/#room=${data.roomId},${data.roomKey}`;
 };
 
 /**

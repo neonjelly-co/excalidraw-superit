@@ -107,6 +107,9 @@ export default defineConfig(({ mode }) => {
   const mermaidChunkFileNames = new Set<string>();
   // https://vitejs.dev/config/
   return {
+    // Assets are referenced from `/`, including when the document URL is
+    // `/share/#room=...`. Do not switch this to a relative base.
+    base: "/",
     server: {
       port: Number(envVars.VITE_APP_PORT || 3000),
       // open the browser
