@@ -2,14 +2,17 @@ import { DEFAULT_EXPORT_PADDING, EDITOR_LS_KEYS } from "@excalidraw/common";
 
 import { convertToExcalidrawElements } from "@excalidraw/element";
 
-import { exportScene } from "@excalidraw/utils";
-
+import type { RenderEnvironment } from "@excalidraw/element";
 import type {
   NonDeletedExcalidrawElement,
   Theme,
 } from "@excalidraw/element/types";
 
+import { exportScene } from "../../scene/export";
+
 import { EditorLocalStorage } from "../../data/EditorLocalStorage";
+
+import { isModuleLoadError } from "./utils/mermaidError";
 
 import type { MermaidToExcalidrawLibProps } from "./types";
 
@@ -43,6 +46,7 @@ export const convertMermaidToExcalidraw = async ({
   setError,
   data,
   theme,
+  renderEnvironment,
 }: {
   canvasRef: React.RefObject<HTMLDivElement | null>;
   mermaidToExcalidrawLib: MermaidToExcalidrawLibProps;
@@ -53,6 +57,8 @@ export const convertMermaidToExcalidraw = async ({
     files: BinaryFiles | null;
   }>;
   theme: Theme;
+  /** the host's environment (`app.renderEnvironment`), to measure labels with */
+  renderEnvironment?: RenderEnvironment;
 }): Promise<{ success: true } | { success: false; error?: Error }> => {
   const canvasNode = canvasRef.current;
   const parent = canvasNode?.parentElement;
@@ -75,7 +81,9 @@ export const convertMermaidToExcalidraw = async ({
     } catch (err: unknown) {
       const originalParseError = err as Error;
 
-      if (!mermaidDefinition.includes('"')) {
+      // a chunk that failed to load (after retries) won't load for the
+      // quote-fixed definition either
+      if (isModuleLoadError(err) || !mermaidDefinition.includes('"')) {
         return { success: false, error: originalParseError };
       }
 
@@ -96,6 +104,7 @@ export const convertMermaidToExcalidraw = async ({
     data.current = {
       elements: convertToExcalidrawElements(elements, {
         regenerateIds: true,
+        renderEnvironment,
       }),
       files,
     };

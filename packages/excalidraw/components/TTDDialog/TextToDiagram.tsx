@@ -5,7 +5,7 @@ import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 import { useAtom, useAtomValue } from "../../editor-jotai";
 import { t } from "../../i18n";
 
-import { useApp, useExcalidrawSetAppState } from "../App";
+import { useApp, useExcalidrawSetAppState } from "../App.context";
 
 import { useChatAgent } from "./Chat";
 
@@ -136,6 +136,7 @@ const TextToDiagramContent = ({
       setError,
       mermaidDefinition: mermaidContent,
       theme: app.state.theme,
+      renderEnvironment: app.renderEnvironment,
     });
 
     if (result.success) {

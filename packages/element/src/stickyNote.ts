@@ -23,7 +23,8 @@ import { clamp } from "@excalidraw/math";
 import { updateBoundElements } from "./binding";
 import { newElementWith } from "./mutateElement";
 import { getPositionAfterHeightChange } from "./sizeHelpers";
-import { computeBoundTextPosition, getBoundTextElement } from "./textElement";
+import { computeBoundTextPosition } from "./textElement";
+import { getBoundTextElement } from "./boundText";
 import { measureText } from "./textMeasurements";
 import { wrapText } from "./textWrapping";
 import { isStickyNoteElement, isTextElement } from "./typeChecks";
@@ -867,11 +868,10 @@ export const updateStickyNoteLayout = (
     scene.mutateElement(textElement, layout.text);
   }
   if (bindings !== false && !container.isDeleted) {
-    updateBoundElements(
-      container as NonDeletedExcalidrawElement,
-      scene,
-      bindings || undefined,
-    );
+    updateBoundElements(container as NonDeletedExcalidrawElement, scene, {
+      ...bindings,
+      renderEnvironment: layoutOpts.renderEnvironment,
+    });
   }
 
   return layout;
