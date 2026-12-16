@@ -17,6 +17,7 @@ minimumReleaseAgeExclude:
 
 # dependencies allowed to run install scripts (pnpm blocks them by default)
 allowBuilds:
+  "@import-meta-env/unplugin": false
   "@parcel/watcher": true
   core-js: true
   esbuild: true
