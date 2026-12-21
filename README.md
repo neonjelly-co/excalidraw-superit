@@ -144,8 +144,6 @@ Required runtime variables:
 
 Optional:
 
-- `APP_AI_ENABLED`: `true` switches the AI features on. They send drawings to `APP_AI_BACKEND`, so they are off by default, and then nothing is sent and the menus don't show them.
-- `APP_AI_BACKEND`: the AI server, such as `https://oss-ai.excalidraw.com`. Needed only with `APP_AI_ENABLED=true`.
 - `COLLAB_UPSTREAM` and `STORAGE_UPSTREAM`: where the container reaches the collaboration and storage services, to serve them on its own address. See below.
 - `STORAGE_BODY_LIMIT`: the largest upload passed on to the storage service, `50m` by default.
 

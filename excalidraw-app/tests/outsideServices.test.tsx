@@ -13,7 +13,7 @@ describe("outside services", () => {
     await render(<ExcalidrawApp />);
   });
 
-  it("should offer Mermaid but no AI unless it is switched on", async () => {
+  it("should offer Mermaid but no AI", async () => {
     fireEvent.click(
       document.querySelector(".App-toolbar__extra-tools-trigger")!,
     );

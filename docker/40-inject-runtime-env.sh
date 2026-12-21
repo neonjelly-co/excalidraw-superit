@@ -1,11 +1,6 @@
 #!/bin/sh
 set -e
 
-# AI sends drawings to another server: off unless it is switched on. These two
-# may be missing; the container does not start without the others.
-export APP_AI_ENABLED="${APP_AI_ENABLED:-false}"
-export APP_AI_BACKEND="${APP_AI_BACKEND:-}"
-
 html=/usr/share/nginx/html
 
 node /opt/runtime-env/node_modules/@import-meta-env/cli/bin/import-meta-env.js \

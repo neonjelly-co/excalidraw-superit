@@ -2,7 +2,6 @@ import {
   Excalidraw,
   LiveCollaborationTrigger,
   Region,
-  TTDDialogTrigger,
   CaptureUpdateAction,
   reconcileElements,
   useEditorInterface,
@@ -137,7 +136,7 @@ import DebugCanvas, {
   loadSavedDebugState,
 } from "./components/DebugCanvas";
 import { useSimulatedCollaborators } from "./debugCollaborators";
-import { AIComponents, IS_AI_ENABLED } from "./components/AI";
+import { MermaidOffline } from "./components/MermaidOffline";
 import { ExcalidrawPlusIframeExport } from "./ExcalidrawPlusIframeExport";
 import { fontProviders } from "./data/googleFonts";
 
@@ -978,7 +977,7 @@ const ExcalidrawWrapper = () => {
         }}
         langCode={langCode}
         renderCustomStats={renderCustomStats}
-        aiEnabled={IS_AI_ENABLED}
+        aiEnabled={false}
         detectScroll={false}
         handleKeyboardGlobally={true}
         autoFocus={true}
@@ -1041,9 +1040,8 @@ const ExcalidrawWrapper = () => {
           <OverwriteConfirmDialog.Actions.SaveToDisk />
         </OverwriteConfirmDialog>
         <AppFooter onChange={() => excalidrawAPI?.refresh()} />
-        {excalidrawAPI && <AIComponents excalidrawAPI={excalidrawAPI} />}
+        <MermaidOffline />
 
-        {IS_AI_ENABLED && <TTDDialogTrigger />}
         {isCollaborating && isOffline && (
           <div className="alertalert--warning">
             {t("alerts.collabOfflineWarning")}
