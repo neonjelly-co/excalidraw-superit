@@ -28,7 +28,11 @@ import type {
   SocketId,
 } from "@excalidraw/excalidraw/types";
 
-import { FILE_UPLOAD_MAX_BYTES, ROOM_ID_BYTES } from "../app_constants";
+import {
+  FILE_UPLOAD_MAX_BYTES,
+  FIREBASE_STORAGE_PREFIXES,
+  ROOM_ID_BYTES,
+} from "../app_constants";
 
 import { encodeFilesForUpload } from "./FileManager";
 import { saveFilesToFirebase } from "./firebase";
@@ -170,15 +174,29 @@ export const generateCollaborationLinkData = async () => {
   return { roomId, roomKey };
 };
 
+/**
+ * Shared links use this path so that a reverse proxy can let visitors open them
+ * without signing in, and keep the rest of the app closed. docker/nginx.conf
+ * serves the app shell for it. The id and the key of a link stay in the
+ * fragment, so the server never receives them.
+ */
+const SHARE_PATH = "/share/";
+
 export const getCollaborationLink = (data: {
   roomId: string;
   roomKey: string;
 }) => {
-  // Path is /share/ so a reverse proxy can target collaboration links.
-  // docker/nginx.conf rewrites that path to the app shell. The room id and
-  // key stay in the fragment, so the server never receives them.
-  return `${window.location.origin}/share/#room=${data.roomId},${data.roomKey}`;
+  return `${window.location.origin}${SHARE_PATH}#room=${data.roomId},${data.roomKey}`;
 };
+
+/**
+ * The app's address without a link's fragment. Someone who came through a
+ * shared link stays under its path: they may not be allowed to load `/`.
+ */
+export const getAppUrl = () =>
+  window.location.pathname.startsWith(SHARE_PATH)
+    ? `${window.location.origin}${SHARE_PATH}`
+    : window.location.origin;
 
 /**
  * Decodes shareLink data using the legacy buffer format.
@@ -296,17 +314,21 @@ export const exportToBackend = async (
     });
     const json = await response.json();
     if (json.id) {
-      const url = new URL(window.location.href);
       // We need to store the key (and less importantly the id) as hash instead
       // of queryParam in order to never send it to the server
-      url.hash = `json=${json.id},${encryptionKey}`;
-      const urlString = url.toString();
+      const urlString = `${window.location.origin}${SHARE_PATH}#json=${json.id},${encryptionKey}`;
 
-      await saveFilesToFirebase({
-        prefix: `/files/shareLinks/${json.id}`,
+      const { erroredFiles } = await saveFilesToFirebase({
+        prefix: `${FIREBASE_STORAGE_PREFIXES.shareLinkFiles}/${json.id}`,
         files: filesToUpload,
       });
 
+      if (erroredFiles.length) {
+        return {
+          url: null,
+          errorMessage: t("alerts.couldNotCreateShareableLink"),
+        };
+      }
       return { url: urlString, errorMessage: null };
     } else if (json.error_class === "RequestTooLargeError") {
       return {

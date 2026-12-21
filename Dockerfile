@@ -34,10 +34,12 @@ FROM nginx:stable-alpine-slim@sha256:2c605dbeab79a6b2a63340474fe58119d0ef95bdc4b
 RUN apk add --no-cache nodejs
 
 COPY --from=build /opt/node_app/excalidraw-app/build /usr/share/nginx/html
+COPY LICENSE /usr/share/nginx/html/LICENSE
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /opt/node_app/.env.example /opt/.env.example
 COPY --from=build /opt/runtime-env /opt/runtime-env
 COPY docker/40-inject-runtime-env.sh /docker-entrypoint.d/40-inject-runtime-env.sh
-RUN chmod +x /docker-entrypoint.d/40-inject-runtime-env.sh
+COPY docker/50-same-origin-services.sh /docker-entrypoint.d/50-same-origin-services.sh
+RUN chmod +x /docker-entrypoint.d/40-inject-runtime-env.sh /docker-entrypoint.d/50-same-origin-services.sh
 
 HEALTHCHECK CMD wget -q -O /dev/null http://localhost || exit 1

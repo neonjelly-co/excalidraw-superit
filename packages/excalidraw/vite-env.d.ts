@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   APP_BACKEND_V2_POST_URL: string;
   APP_WS_SERVER_URL: string;
   APP_AI_BACKEND: string;
+  // "true" switches the AI features on
+  APP_AI_ENABLED: string;
 
   VITE_APP_LIBRARY_URL: string;
   VITE_APP_LIBRARY_BACKEND: string;

@@ -141,7 +141,13 @@ Required runtime variables:
 - `APP_BACKEND_V2_GET_URL`
 - `APP_BACKEND_V2_POST_URL`
 - `APP_WS_SERVER_URL`
-- `APP_AI_BACKEND`
+
+Optional:
+
+- `APP_AI_ENABLED`: `true` switches the AI features on. They send drawings to `APP_AI_BACKEND`, so they are off by default, and then nothing is sent and the menus don't show them.
+- `APP_AI_BACKEND`: the AI server, such as `https://oss-ai.excalidraw.com`. Needed only with `APP_AI_ENABLED=true`.
+- `COLLAB_UPSTREAM` and `STORAGE_UPSTREAM`: where the container reaches the collaboration and storage services, to serve them on its own address. See below.
+- `STORAGE_BODY_LIMIT`: the largest upload passed on to the storage service, `50m` by default.
 
 ### Build and push to GitHub Container Registry
 
@@ -193,13 +199,39 @@ docker run --rm -p 8080:80 \
   -e APP_BACKEND_V2_GET_URL=https://your-api.example/api/v2/ \
   -e APP_BACKEND_V2_POST_URL=https://your-api.example/api/v2/post/ \
   -e APP_WS_SERVER_URL=https://your-ws.example \
-  -e APP_AI_BACKEND=https://your-ai.example \
   ghcr.io/OWNER/excalidraw-superit:latest
 ```
 
-The container exits at startup if any of those four variables is missing. New GHCR packages are private until you change the package visibility and link it to the repository.
+The container exits at startup if any of the three required variables is missing. New GHCR packages are private until you change the package visibility and link it to the repository.
 
-Collaboration links look like `https://<host>/share/#room=<roomId>,<roomKey>`. The image nginx serves the app for `/share` and `/share/`; the room id and key stay in the fragment. A proxy in front of the container has to forward `/share/` as well as `/`. Rebuild the image after pulling this change, otherwise `/share/` still 404s.
+### One address for the app and its services
+
+The three URLs can point to other addresses, or to the app's own:
+
+```bash
+APP_BACKEND_V2_GET_URL=/api/v2/scenes/
+APP_BACKEND_V2_POST_URL=/api/v2/scenes/
+APP_WS_SERVER_URL=/
+COLLAB_UPSTREAM=collab:80
+STORAGE_UPSTREAM=storage-backend:8082
+```
+
+The image's nginx then passes `/socket.io/` on to the collaboration service, and `/api/v2/scenes/`, `/api/v2/rooms/` and `/api/v2/files/` to the storage service. Leave the two upstreams out if a proxy in front of the container does that.
+
+### Shared links
+
+Links look like `https://<host>/share/#room=<roomId>,<roomKey>` for live collaboration and `https://<host>/share/#json=<id>,<key>` for a snapshot. The fragment stays in the browser. A proxy that asks people to sign in can let visitors open these links by leaving only these paths open:
+
+| Path | For |
+| --- | --- |
+| `/share`, `/share/*` | the app itself |
+| `/assets/*` | its scripts, styles and translations |
+| `/fonts/*` | drawing fonts, when Excalidraw's CDN can't be reached |
+| `/socket.io/*` | live collaboration |
+| `/api/v2/scenes/*`, `/api/v2/files/shareLinks/*` | snapshots and their images |
+| `/api/v2/rooms/*`, `/api/v2/files/rooms/*` | rooms and their images |
+
+Whoever can reach the last three rows can also write there: visitors draw in rooms too.
 
 ## Contributing
 

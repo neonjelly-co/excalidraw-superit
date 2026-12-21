@@ -2,6 +2,7 @@
 !.env.development
 !.env.production
 !.env.example
+!LICENSE
 !.eslintrc.json
 !.npmrc
 !.prettierrc

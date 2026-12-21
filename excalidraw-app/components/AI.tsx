@@ -18,6 +18,10 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { cacheMermaidChunks } from "../data/cacheMermaidChunks";
 import { TTDIndexedDBAdapter } from "../data/TTDStorage";
 
+/** Off unless switched on at runtime: AI sends drawings to `APP_AI_BACKEND`. */
+export const IS_AI_ENABLED =
+  import.meta.env.APP_AI_ENABLED === "true" && !!import.meta.env.APP_AI_BACKEND;
+
 export const AIComponents = ({
   excalidrawAPI,
 }: {
@@ -31,6 +35,11 @@ export const AIComponents = ({
       }
     },
   );
+
+  if (!IS_AI_ENABLED) {
+    // the editor's own dialog still converts Mermaid, in the browser
+    return null;
+  }
 
   return (
     <>

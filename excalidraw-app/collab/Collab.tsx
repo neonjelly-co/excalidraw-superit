@@ -74,7 +74,11 @@ import {
   SYNC_FULL_SCENE_INTERVAL_MS,
   WS_EVENTS,
 } from "../app_constants";
-import { generateCollaborationLinkData, getCollaborationLink } from "../data";
+import {
+  generateCollaborationLinkData,
+  getAppUrl,
+  getCollaborationLink,
+} from "../data";
 import {
   encodeFilesForUpload,
   FileManager,
@@ -435,7 +439,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       // that could have been saved in other tabs while we were collaborating
       resetBrowserStateVersions();
 
-      window.history.pushState({}, APP_NAME, window.location.origin);
+      window.history.pushState({}, APP_NAME, getAppUrl());
       this.destroySocketClient();
 
       LocalData.fileStorage.reset();
