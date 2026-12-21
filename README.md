@@ -216,6 +216,10 @@ STORAGE_UPSTREAM=storage-backend:8082
 
 The image's nginx then passes `/socket.io/` on to the collaboration service, and `/api/v2/scenes/`, `/api/v2/rooms/` and `/api/v2/files/` to the storage service. Leave the two upstreams out if a proxy in front of the container does that.
 
+### Nothing from other servers
+
+The app sends no statistics, and every font comes from the image. A text in a Google font, from a drawing made elsewhere, is shown in the browser's own font: asking Google for it would tell them who looks at the drawing.
+
 ### Shared links
 
 Links look like `https://<host>/share/#room=<roomId>,<roomKey>` for live collaboration and `https://<host>/share/#json=<id>,<key>` for a snapshot. The fragment stays in the browser. A proxy that asks people to sign in can let visitors open these links by leaving only these paths open:
@@ -224,7 +228,7 @@ Links look like `https://<host>/share/#room=<roomId>,<roomKey>` for live collabo
 | --- | --- |
 | `/share`, `/share/*` | the app itself |
 | `/assets/*` | its scripts, styles and translations |
-| `/fonts/*` | drawing fonts, when Excalidraw's CDN can't be reached |
+| `/fonts/*` | the fonts |
 | `/socket.io/*` | live collaboration |
 | `/api/v2/scenes/*`, `/api/v2/files/shareLinks/*` | snapshots and their images |
 | `/api/v2/rooms/*`, `/api/v2/files/rooms/*` | rooms and their images |

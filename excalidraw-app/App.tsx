@@ -138,7 +138,6 @@ import DebugCanvas, {
 import { useSimulatedCollaborators } from "./debugCollaborators";
 import { MermaidOffline } from "./components/MermaidOffline";
 import { ExcalidrawPlusIframeExport } from "./ExcalidrawPlusIframeExport";
-import { fontProviders } from "./data/googleFonts";
 
 import "./index.scss";
 
@@ -957,7 +956,6 @@ const ExcalidrawWrapper = () => {
       })}
     >
       <Excalidraw
-        fontProviders={fontProviders}
         viewportStatusFrame={viewportStatusFrame}
         userToFollow={userToFollow}
         onChange={onChange}

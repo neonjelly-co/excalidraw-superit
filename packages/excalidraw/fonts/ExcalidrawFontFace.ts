@@ -256,8 +256,12 @@ export class ExcalidrawFontFace {
       });
     }
 
-    // fallback url for bundled fonts
-    urls.push(new URL(assetUrl, ExcalidrawFontFace.ASSETS_FALLBACK_URL));
+    // fallback url for bundled fonts, only where the host doesn't say where
+    // they are: a font that couldn't be loaded for a moment is not to be
+    // asked of a public CDN
+    if (!urls.length) {
+      urls.push(new URL(assetUrl, ExcalidrawFontFace.ASSETS_FALLBACK_URL));
+    }
 
     return urls;
   }
